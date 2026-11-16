@@ -1,0 +1,57 @@
+# 只纳入与工程本身有关的内容：源码（user/）、资源（icon/、resources.qrc、.rc、.pro）、
+# 文档（README.md、AGENTS.md、docs/）。以下全部为生成物、IDE 配置与本地临时文件。
+
+# ---- qmake / MinGW 构建输出 ----
+debug/
+release/
+Makefile
+Makefile.*
+.qmake.stash
+*.o
+*.obj
+*.a
+moc_*.cpp
+moc_*.h
+moc_predefs.h
+qrc_*.cpp
+ui_*.h
+object_script.*
+*.exe
+*.dll
+*.res
+
+# ---- windeployqt 打包产物（可分发目录，随时可重新生成）----
+pack/
+
+# ---- AI 工具产物（Qoder 画布/报告、图标设计草图等，与工程运行无关）----
+.qoder-credits/
+.qoder/
+vibe_images/
+
+# ---- IDE / 编辑器 ----
+.vscode/
+.trae/
+.idea/
+.cursor/
+.claude/
+*.pro.user
+*.pro.user.*
+*.autosave
+*.swp
+*~
+compile_commands.json
+.clangd/
+.cache/
+
+# ---- 本地临时文件与截图 ----
+.screenshots/
+*.log
+*.tmp
+*.bak
+*.orig
+*.rej
+*.zip
+*.tar.gz
+*.7z
+Thumbs.db
+desktop.ini
