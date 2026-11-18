@@ -28,12 +28,15 @@ pack/
 .qoder/
 vibe_images/
 
-# ---- IDE / 编辑器 ----
+# ---- IDE / AI 工具目录（本机配置与助手产物，整目录不入库）----
 .vscode/
 .trae/
 .idea/
 .cursor/
 .claude/
+.codebuddy/
+.workbuddy/
+.qoder/
 *.pro.user
 *.pro.user.*
 *.autosave
