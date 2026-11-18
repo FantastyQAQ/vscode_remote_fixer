@@ -24,7 +24,8 @@
 - **函数内部注释要充分**：函数体内要有足够详细的注释，描述实现逻辑和各段代码的具体功能；关键分支、状态切换、边界处理等位置必须有注释说明。**不允许出现大段代码没有一句注释的情况。**
 - **源文件（.c/.cpp 等）中的注释要详细**：函数定义和重要代码定义处，须以注释块详细描述其功能、设计目标、适用场景、注意事项（如调用时机、线程/中断上下文限制、参数取值范围、副作用等）。**源文件的注释必须使用 `doxygen-comment` 技能生成/维护**（Doxygen 风格），不要手工随意编写。
 - **头文件（.h 等）中的注释要简略**：头文件中的函数声明不需要大段说明，以单行简略注释为主，说清"这个函数是做什么的"即可，详细说明留在源文件中。
-- **函数命名统一 snake_case**：函数名全小写、用下划线分隔、以"动词 + 名词"结构命名（如 `scan_repos`、`append_log`、`run_git`）；判断类函数用 `check_` 前缀（如 `check_github_repo`），返回 bool 不用 `is_` 开头；Qt 信号命名同样遵循 snake_case + 动宾结构（如 `log_message`、`pull_finished`）；槽函数用 `on_` 前缀（如 `on_scan`、`on_pull_all`）。禁止在函数命名中使用 camelCase / PascalCase；成员变量仍用 `m_` 前缀，类型与常量命名不受此条约束。
+- **函数命名统一 snake_case**：函数名全小写、用下划线分隔、以"动词 + 名词"结构命名（如 `scan_repos`、`append_log`、`run_git`）；判断类函数用 `check_` 前缀（如 `check_github_repo`），返回 bool 不用 `is_` 开头；取单个值/状态的访问函数用 `get_` 前缀（如 `get_options`、`get_cache_path`）；Qt 信号命名同样遵循 snake_case + 动宾结构（如 `log_message`、`progress_changed`）；槽函数用 `on_` 前缀（如 `on_scan`、`on_pull_all`）。禁止在函数命名中使用 camelCase / PascalCase；Qt 虚函数重写保持基类名不变；成员变量仍用 `m_` 前缀，类型与常量命名不受此条约束。
+- **源码文件命名同样统一 snake_case**：文件名全小写、下划线分隔（如 `key_manager.c`、`app_config.h`），禁止 camelCase / PascalCase 的文件名（如 `keyManager.c`、`AppConfig.h`）；新增文件同样按此命名。
 
 ## 行为准则
 
@@ -169,14 +170,14 @@ VS Code 远程连接修复器：基于 Qt Widgets 的 Windows 桌面程序，专
 ### 关键文件
 
 - `user/src/main.cpp`：程序入口；`--selftest` / `--screenshot` 两个无界面模式的实现
-- `user/src/mainwindow.cpp` / `user/inc/mainwindow.h`：暗色界面、状态三卡、日志着色、按钮状态机
+- `user/src/main_window.cpp` / `user/inc/main_window.h`：暗色界面、状态三卡、日志着色、按钮状态机
 - `user/src/fixer.cpp` / `user/inc/fixer.h`：核心流程状态机（检测 → 体检 → 下载 → 上传 → 安装 → 复核）
-- `user/src/sshrunner.cpp` / `user/inc/sshrunner.h`：ssh 脚本执行（stdin 传脚本）与文件上传（分块 + 背压）
+- `user/src/ssh_runner.cpp` / `user/inc/ssh_runner.h`：ssh 脚本执行（stdin 传脚本）与文件上传（分块 + 背压）
 - `user/src/downloader.cpp` / `user/inc/downloader.h`：HTTP 下载（.part 断点续传、60 秒无进展判定卡死）
-- `user/src/vscodeenv.cpp` / `user/inc/vscodeenv.h`：日志定位与 commit 解析、ssh 主机与 ssh.exe 路径探测
-- `user/inc/repairtypes.h`：`RemoteState` / `LogLevel` / `FixStage` 共享类型
+- `user/src/vscode_env.cpp` / `user/inc/vscode_env.h`：日志定位与 commit 解析、ssh 主机与 ssh.exe 路径探测
+- `user/inc/repair_types.h`：`RemoteState` / `LogLevel` / `FixStage` 共享类型
 - `vscode_remote_fixer.pro`：qmake 配置（core gui widgets network，c++17，RC 图标与版本资源联动）
-- `user/inc/appinfo.h`：应用元信息宏，见下节
+- `user/inc/app_info.h`：应用元信息宏，见下节
 
 ### 远端路径与下载地址（改这里要成对改）
 
@@ -189,7 +190,7 @@ VS Code 远程连接修复器：基于 Qt Widgets 的 Windows 桌面程序，专
 
 ### 版本号维护（只在发布时升版）
 
-`user/inc/appinfo.h` 里三个宏的职责与更新时机不同，不要一改代码就无脑升版：
+`user/inc/app_info.h` 里三个宏的职责与更新时机不同，不要一改代码就无脑升版：
 
 - `APP_VERSION`：显示版本号 `SV01.NNN`。**只在发布版本时**递增末三位（如 `SV01.001` → `SV01.002`）。
 - `APP_VERSION_NUM`：数字版本号，必须与 `APP_VERSION` 末三位一一对应（`SV01.002` → `1,0,0,2`），与 `APP_VERSION` 同时改。
@@ -206,5 +207,5 @@ VS Code 远程连接修复器：基于 Qt Widgets 的 Windows 桌面程序，专
 注意事项：
 
 - `APP_FULL_TITLE` 由这些宏自动拼接（窗口标题用），不需要改动。
-- `vscode_remote_fixer_resource.rc` 已 `#include "user/inc/appinfo.h"`，exe 属性里的版本信息全部由宏派生，禁止在 rc 里重新硬编码版本号或日期。
-- `.pro` 的 `QMAKE_PRE_LINK` 会在每次链接前强制重跑 windres，只改 `appinfo.h` 也能让 exe 属性同步刷新；不要删掉这段。
+- `vscode_remote_fixer_resource.rc` 已 `#include "user/inc/app_info.h"`，exe 属性里的版本信息全部由宏派生，禁止在 rc 里重新硬编码版本号或日期。
+- `.pro` 的 `QMAKE_PRE_LINK` 会在每次链接前强制重跑 windres，只改 `app_info.h` 也能让 exe 属性同步刷新；不要删掉这段。

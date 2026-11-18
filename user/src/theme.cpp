@@ -154,9 +154,9 @@ QToolTip { background: #FFFFFF; color: #3A352C; border: 1px solid #E0D8C8; paddi
  *
  * @return      QSS 文本
  * @details     颜色与字体唯一出处，main.cpp 里 app 级挂载，统一所有窗口
- * @doxygen_sig_fp d090c4ca9f5f28e2
+ * @doxygen_sig_fp a672d11be5367ba8
  */
-QString Theme::styleSheet()
+QString Theme::get_style_sheet()
 {
     return QString::fromUtf8(kThemeQss);
 }
@@ -167,9 +167,9 @@ QString Theme::styleSheet()
  * @param[in]   {level} 日志等级
  * @return      色值
  * @note        与 QSS 里的常量一一对应，mainwindow 不再硬编码取色
- * @doxygen_sig_fp 56a88292dd2e96ee
+ * @doxygen_sig_fp ca4609155cd05f68
  */
-QString Theme::levelColor(LogLevel level)
+QString Theme::get_level_color(LogLevel level)
 {
     switch (level)
     {

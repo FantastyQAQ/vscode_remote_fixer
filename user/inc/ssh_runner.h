@@ -11,7 +11,7 @@ class QFile;
 class QTimer;
 
 /**
- * @file        sshrunner.h
+ * @file        ssh_runner.h
  * @brief       SSH 命令执行与文件上传的异步封装
  * @author      lch (fantasylch@foxmail.com)
  * @version     1.0
@@ -31,31 +31,71 @@ public:
     /** 析构：确保子进程被终止，避免关窗后残留 ssh 进程 */
     ~SshRunner() override;
 
+    /**
+     * @brief       设置 ssh.exe 路径
+     *
+     */
     void set_ssh_path(const QString &path);   // 设置 ssh.exe 路径
+    /**
+     * @brief       设置目标主机（ssh config 别名或 IP）
+     *
+     */
     void set_host(const QString &host);       // 设置目标主机（ssh config 别名或 IP）
 
+    /**
+     * @brief       异步执行脚本
+     *
+     */
     bool run_script(const QString &script, int timeout_ms);            // 异步执行脚本
+    /**
+     * @brief       异步上传
+     *
+     */
     bool upload_file(const QString &local_path, const QString &remote_path); // 异步上传
 
+    /**
+     * @brief       终止当前任务（不触发 finished 之外的额外信号）
+     *
+     */
     void abort();                             // 终止当前任务（不触发 finished 之外的额外信号）
-    bool busy() const;                        // 是否有任务在跑
+    /**
+     * @brief       是否有任务在跑
+     *
+     */
+    bool check_busy() const;                        // 是否有任务在跑
 
 signals:
     /** 脚本执行结束：ok=退出码为 0，output 为 stdout+stderr 合并内容 */
     void script_finished(bool ok, int exit_code, const QString &output);
     /** 上传进度（sent 已发送字节，total 文件总字节） */
-    void upload_progress(qint64 sent, qint64 total);
+    void upload_progress_changed(qint64 sent, qint64 total);
     /** 上传结束：ok=false 时 error_text 说明原因 */
     void upload_finished(bool ok, const QString &error_text);
 
 private slots:
+    /**
+     * @brief       进程就绪：喂脚本/首块数据
+     *
+     */
     void on_process_started();                                  // 进程就绪：喂脚本/首块数据
     /** 子进程结束：按任务类型回报结果 */
     void on_process_finished(int exit_code, QProcess::ExitStatus status);
     /** 子进程报错 */
     void on_process_error(QProcess::ProcessError error);
+    /**
+     * @brief       脚本超时
+     *
+     */
     void on_timeout();                                          // 脚本超时
+    /**
+     * @brief       继续喂下一块
+     *
+     */
     void on_upload_bytes_written(qint64 written);               // 继续喂下一块
+    /**
+     * @brief       收集输出
+     *
+     */
     void on_ready_read();                                       // 收集输出
 
 private:
@@ -67,10 +107,30 @@ private:
         TaskUpload    // 上传文件（stdin 分块续写）
     };
 
+    /**
+     * @brief       ssh 公共参数
+     *
+     */
     QStringList build_common_args() const;   // ssh 公共参数
+    /**
+     * @brief       上传时写下一块数据
+     *
+     */
     void     write_next_chunk();             // 上传时写下一块数据
+    /**
+     * @brief       脚本执行的统一收尾
+     *
+     */
     void     finish_script(bool ok, int exit_code, const QString &output);
+    /**
+     * @brief       上传结束的统一收尾
+     *
+     */
     void     finish_upload(bool ok, const QString &error_text);
+    /**
+     * @brief       断开信号、清理临时状态
+     *
+     */
     void     release_process();              // 断开信号、清理临时状态
 
     QProcess   *m_process = nullptr;         // 复用的 ssh 子进程

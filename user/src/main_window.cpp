@@ -1,5 +1,5 @@
 /**
- * @file        mainwindow.cpp
+ * @file        main_window.cpp
  * @brief       主窗口实现：界面搭建、暗色主题、操作入口与状态呈现
  * @author      lch (fantasylch@foxmail.com)
  * @version     1.0
@@ -13,7 +13,7 @@
  * <tr><td>20261116    <td>1.0       <td>lch       <td>创建
  * </table>
  */
-#include "mainwindow.h"
+#include "main_window.h"
 
 #include <QApplication>
 #include <QCheckBox>
@@ -33,12 +33,12 @@
 #include <QUrl>
 #include <QVBoxLayout>
 
-#include "appinfo.h"
-#include "aboutdialog.h"
+#include "app_info.h"
+#include "about_dialog.h"
 #include "fixer.h"
 #include "theme.h"
-#include "updatenotesdialog.h"
-#include "vscodeenv.h"
+#include "update_notes_dialog.h"
+#include "vscode_env.h"
 
 namespace
 {
@@ -310,7 +310,7 @@ void MainWindow::on_refresh_env()
     // 主机：保留当前输入，重新填充候选
     const QString current_host = m_host_combo->currentText().trimmed();
     m_host_combo->clear();
-    const QStringList hosts = VscodeEnv::ssh_hosts();
+    const QStringList hosts = VscodeEnv::get_ssh_hosts();
     m_host_combo->addItems(hosts);
     if (!current_host.isEmpty())
         m_host_combo->setCurrentText(current_host);
@@ -319,7 +319,7 @@ void MainWindow::on_refresh_env()
 
     // 日志：取最新一份，同时把解析出的 commit 填进输入框
     m_latest_log.clear();
-    const QStringList roots = VscodeEnv::log_roots();
+    const QStringList roots = VscodeEnv::get_log_roots();
     for (const QString &root : roots)
     {
         m_latest_log = VscodeEnv::find_latest_ssh_log(root);
@@ -350,7 +350,7 @@ void MainWindow::on_refresh_env()
         }
     }
 
-    m_ssh_path = VscodeEnv::ssh_path_from_settings();
+    m_ssh_path = VscodeEnv::get_ssh_path_from_settings();
     m_footer_label->setText(QStringLiteral("ssh：%1\n缓存：%2")
                                 .arg(QDir::toNativeSeparators(m_ssh_path),
                                      QDir::toNativeSeparators(m_work_dir)));
@@ -425,7 +425,7 @@ void MainWindow::on_open_cache()
 /**
  * @brief       弹出「关于」对话框
  *
- * @details     模态对话框，内容取自 appinfo.h 宏与 Qt 运行时信息
+ * @details     模态对话框，内容取自 app_info.h 宏与 Qt 运行时信息
  * @return      none
  * @doxygen_sig_fp e119773229ac67b1
  */
@@ -502,7 +502,7 @@ void MainWindow::on_log(const QString &text, LogLevel level)
 void MainWindow::append_log(const QString &text, LogLevel level)
 {
     // 着色交给主题模块：正文按级别，时间戳固定用 Info 级的次文字色
-    const QString color = Theme::levelColor(level);
+    const QString color = Theme::get_level_color(level);
 
     const QString stamp = QDateTime::currentDateTime().toString(QStringLiteral("HH:mm:ss"));
     const QString body  = text.toHtmlEscaped().replace(QLatin1Char('\n'), QStringLiteral("<br/>"));
@@ -510,7 +510,7 @@ void MainWindow::append_log(const QString &text, LogLevel level)
     m_log_view->appendHtml(QStringLiteral(
         "<span style=\"color:%1;\">[%2]</span> "
         "<span style=\"color:%3;\">%4</span>")
-        .arg(Theme::levelColor(LogLevel::Info), stamp, color, body));
+        .arg(Theme::get_level_color(LogLevel::Info), stamp, color, body));
 }
 
 /**
@@ -582,9 +582,9 @@ void MainWindow::on_finished(bool ok, const QString &summary)
 void MainWindow::fill_cards(const RemoteState &state)
 {
     // 颜色语义：绿=就位、红=缺失、灰=还没查；色值统一从主题取
-    const QString muted = Theme::levelColor(LogLevel::Info);
-    const QString ok_color = Theme::levelColor(LogLevel::Ok);
-    const QString error_color = Theme::levelColor(LogLevel::Error);
+    const QString muted = Theme::get_level_color(LogLevel::Info);
+    const QString ok_color = Theme::get_level_color(LogLevel::Ok);
+    const QString error_color = Theme::get_level_color(LogLevel::Error);
 
     if (state.commit.isEmpty())
         update_card(m_commit_dot, m_commit_value, QStringLiteral("未检测"), muted);

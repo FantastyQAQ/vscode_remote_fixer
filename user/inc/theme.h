@@ -8,7 +8,7 @@ class QPainter;
 class QStyleOption;
 class QWidget;
 
-#include "repairtypes.h"
+#include "repair_types.h"
 
 /**
  * @file        theme.h
@@ -20,10 +20,10 @@ class QWidget;
 namespace Theme
 {
 /** 应用级样式表：main.cpp 里 setStyleSheet 挂载 */
-QString styleSheet();
+QString get_style_sheet();
 
 /** 日志等级语义色：日志着色、卡片圆点等内联样式取色处 */
-QString levelColor(LogLevel level);
+QString get_level_color(LogLevel level);
 } // namespace Theme
 
 /**

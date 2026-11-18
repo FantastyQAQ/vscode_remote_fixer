@@ -1,5 +1,5 @@
 /**
- * @file        sshrunner.cpp
+ * @file        ssh_runner.cpp
  * @brief       SSH 命令执行与文件上传的异步封装实现
  * @author      lch (fantasylch@foxmail.com)
  * @version     1.0
@@ -13,7 +13,7 @@
  * <tr><td>20261116    <td>1.0       <td>lch       <td>创建
  * </table>
  */
-#include "sshrunner.h"
+#include "ssh_runner.h"
 
 #include <QFile>
 #include <QFileInfo>
@@ -112,7 +112,7 @@ void SshRunner::set_host(const QString &host)
  */
 bool SshRunner::run_script(const QString &script, int timeout_ms)
 {
-    if (busy())
+    if (check_busy())
         return false;
     if (m_host.isEmpty())
         return false;
@@ -142,7 +142,7 @@ bool SshRunner::run_script(const QString &script, int timeout_ms)
  */
 bool SshRunner::upload_file(const QString &local_path, const QString &remote_path)
 {
-    if (busy())
+    if (check_busy())
         return false;
     if (m_host.isEmpty() || remote_path.isEmpty())
         return false;
@@ -181,7 +181,7 @@ bool SshRunner::upload_file(const QString &local_path, const QString &remote_pat
  */
 void SshRunner::abort()
 {
-    if (!busy())
+    if (!check_busy())
         return;
 
     m_aborting = true;
@@ -194,9 +194,9 @@ void SshRunner::abort()
  * @brief       是否有任务在跑
  *
  * @return      true=忙碌
- * @doxygen_sig_fp 9b101ac7298bb3c0
+ * @doxygen_sig_fp 357cf641e62db0ff
  */
-bool SshRunner::busy() const
+bool SshRunner::check_busy() const
 {
     return m_task_kind != TaskNone;
 }
@@ -372,7 +372,7 @@ void SshRunner::write_next_chunk()
 
         m_process->write(chunk);
         m_upload_sent += chunk.size();
-        emit upload_progress(m_upload_sent, m_upload_total);
+        emit upload_progress_changed(m_upload_sent, m_upload_total);
 
         if (m_process->bytesToWrite() > kUploadHighWater)
             return;                      // 达到高水位，等 bytesWritten 再继续

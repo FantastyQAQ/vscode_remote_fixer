@@ -5,7 +5,7 @@
 #include <QString>
 #include <QStringList>
 
-#include "repairtypes.h"
+#include "repair_types.h"
 
 class Downloader;
 class SshRunner;
@@ -44,13 +44,33 @@ public:
     /** 设置本次运行参数 */
     void    set_options(const Options &options);
     /** 取当前参数 */
-    Options options() const;
+    Options get_options() const;
 
+    /**
+     * @brief       仅检测：从日志解析 commit
+     *
+     */
     void detect_commit();   // 仅检测：从日志解析 commit
+    /**
+     * @brief       仅体检：SSH 查远程 CLI / server 是否存在
+     *
+     */
     void probe_remote();    // 仅体检：SSH 查远程 CLI / server 是否存在
+    /**
+     * @brief       一键修复（内部先自动检测与体检）
+     *
+     */
     void start_repair();    // 一键修复（内部先自动检测与体检）
+    /**
+     * @brief       中止当前流程
+     *
+     */
     void abort();           // 中止当前流程
-    bool busy() const;
+    /**
+     * @brief       是否有流程正在执行
+     *
+     */
+    bool check_busy() const;
 
 signals:
     /** 日志输出（带等级） */
@@ -91,6 +111,10 @@ private:
         StepVerify         // 远程复核版本
     };
 
+    /**
+     * @brief       true=已确定 commit
+     *
+     */
     bool step_detect();                // true=已确定 commit
     /** 第二步：SSH 体检，判断远程缺哪一半 */
     void step_probe();
@@ -107,6 +131,10 @@ private:
     /** 收尾：全部成功后回报 */
     void step_finish_ok();
 
+    /**
+     * @brief       终止并回报失败
+     *
+     */
     void fail(const QString &reason);              // 终止并回报失败
     /** 切换阶段并广播 */
     void set_stage(FixStage stage, const QString &text);
@@ -122,11 +150,11 @@ private:
     /** 生成复核脚本 */
     QString build_verify_script() const;
     /** 本机缓存文件路径 */
-    QString cache_path(const QString &name) const;
+    QString get_cache_path(const QString &name) const;
     /** 远程 CLI 包暂存路径 */
-    QString remote_tmp_cli() const;
+    QString get_remote_tmp_cli() const;
     /** 远程 server 包暂存路径 */
-    QString remote_tmp_server() const;
+    QString get_remote_tmp_server() const;
     /** 确保本机缓存目录存在 */
     bool    ensure_work_dir();
 

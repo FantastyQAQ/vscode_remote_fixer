@@ -20,10 +20,10 @@
 #include <cstdio>
 
 #include "fixer.h"
-#include "mainwindow.h"
-#include "repairtypes.h"
+#include "main_window.h"
+#include "repair_types.h"
 #include "theme.h"
-#include "vscodeenv.h"
+#include "vscode_env.h"
 
 #ifdef Q_OS_WIN
 #include <windows.h>
@@ -40,9 +40,9 @@ QFile *g_selftest_log = nullptr;
  *
  * @param[in]   {line} 一行文本
  * @return      none
- * @doxygen_sig_fp a94224620cab59e4
+ * @doxygen_sig_fp 42a3093bf0196343
  */
-void selftest_out(const QString &line)
+void print_selftest_line(const QString &line)
 {
     if (g_selftest_log != nullptr && g_selftest_log->isOpen())
     {
@@ -82,7 +82,7 @@ static int run_selftest(const QString &host)
 
     Fixer fixer;
     Fixer::Options options;
-    options.ssh_path     = VscodeEnv::ssh_path_from_settings();
+    options.ssh_path     = VscodeEnv::get_ssh_path_from_settings();
     options.host         = host;
     options.work_dir     = QDir::temp().absolutePath() + QStringLiteral("/vscode_remote_fixer");
     options.fetch_server = false;
@@ -100,13 +100,13 @@ static int run_selftest(const QString &host)
                              tag = "WARN";
                          else if (level == LogLevel::Error)
                              tag = "FAIL";
-                         selftest_out(QStringLiteral("[%1] %2").arg(QLatin1String(tag), text));
+                         print_selftest_line(QStringLiteral("[%1] %2").arg(QLatin1String(tag), text));
                      });
 
     QObject::connect(&fixer, &Fixer::state_changed,
                      [](const RemoteState &state)
                      {
-                         selftest_out(QStringLiteral(
+                         print_selftest_line(QStringLiteral(
                              "[STATE] commit=%1 cli=%2 server=%3 os=%4 arch=%5 free=%6MB")
                              .arg(state.commit,
                                   state.cli_ok ? QStringLiteral("ok") : QStringLiteral("missing"),
@@ -118,7 +118,7 @@ static int run_selftest(const QString &host)
     QObject::connect(&fixer, &Fixer::finished,
                      [&exit_code](bool ok, const QString &summary)
                      {
-                         selftest_out(QStringLiteral("[DONE] %1 -> %2")
+                         print_selftest_line(QStringLiteral("[DONE] %1 -> %2")
                                           .arg(ok ? QStringLiteral("ok") : QStringLiteral("failed"),
                                                summary));
                          exit_code = ok ? 0 : 1;
@@ -128,13 +128,13 @@ static int run_selftest(const QString &host)
     // 兜底：自检最长 60 秒，避免命令一直挂着
     QTimer::singleShot(60000, &fixer, []() { QCoreApplication::quit(); });
 
-    selftest_out(QStringLiteral("selftest: ssh=%1 host=%2")
+    print_selftest_line(QStringLiteral("selftest: ssh=%1 host=%2")
                      .arg(QDir::toNativeSeparators(options.ssh_path), host));
 
     fixer.probe_remote();
     QCoreApplication::exec();
 
-    selftest_out(QStringLiteral("日志：%1").arg(QDir::toNativeSeparators(log_path)));
+    print_selftest_line(QStringLiteral("日志：%1").arg(QDir::toNativeSeparators(log_path)));
     g_selftest_log->close();
     delete g_selftest_log;
     g_selftest_log = nullptr;
@@ -155,7 +155,7 @@ int main(int argc, char *argv[])
     QApplication app(argc, argv);
     // 主题：先换兜底 style（手绘 QSS 画不好的 sub-control），再挂应用级样式表
     QApplication::setStyle(new ThemeStyle);
-    app.setStyleSheet(Theme::styleSheet());
+    app.setStyleSheet(Theme::get_style_sheet());
 
     // 信号里用到的自定义类型需要注册，跨线程队列连接才能正确封包
     qRegisterMetaType<RemoteState>("RemoteState");

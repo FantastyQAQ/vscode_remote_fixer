@@ -1,5 +1,5 @@
 /**
- * @file        vscodeenv.cpp
+ * @file        vscode_env.cpp
  * @brief       本地 VS Code 环境探测实现：日志定位、commit 解析、SSH 主机与 ssh.exe 路径
  * @author      lch (fantasylch@foxmail.com)
  * @version     1.0
@@ -13,7 +13,7 @@
  * <tr><td>20261116    <td>1.0       <td>lch       <td>创建
  * </table>
  */
-#include "vscodeenv.h"
+#include "vscode_env.h"
 
 #include <QDir>
 #include <QDirIterator>
@@ -31,9 +31,9 @@ namespace VscodeEnv
  * @return      目录列表（Code 在前，Code - Insiders 在后）
  * @details     只依赖 %APPDATA% 拼路径，不检查存在性——调用方按需过滤，
  *              这样 Insiders 用户与稳定版用户都能拿到候选。
- * @doxygen_sig_fp 5c36c340969e40f3
+ * @doxygen_sig_fp 7d79782eb4f3886d
  */
-QStringList log_roots()
+QStringList get_log_roots()
 {
     QStringList roots;
     const QString appdata = qEnvironmentVariable("APPDATA");
@@ -136,9 +136,9 @@ bool read_log_info(const QString &log_path, LogInfo *info)
  *
  * @param[in]   {ide_dir} IDE 目录名，稳定版为 "Code"，Insiders 为 "Code - Insiders"
  * @return      设置文件绝对路径（不保证存在）
- * @doxygen_sig_fp 51e1ea8316174b4a
+ * @doxygen_sig_fp abf00d8f569f3b01
  */
-QString settings_path(const QString &ide_dir)
+QString get_settings_path(const QString &ide_dir)
 {
     const QString appdata = qEnvironmentVariable("APPDATA");
     if (appdata.isEmpty())
@@ -152,11 +152,11 @@ QString settings_path(const QString &ide_dir)
  * @return      ssh.exe 路径；未配置或文件不可读时返回空串
  * @details     settings.json 是 JSONC（允许注释与尾逗号），无法用 QJsonDocument 解析，
  *              这里用正则只抓目标键，避免为了一个字段引入整份语法解析。
- * @doxygen_sig_fp 85b392094e8c2bf1
+ * @doxygen_sig_fp fb8fe39d1211ff06
  */
-static QString ssh_path_from_settings_impl()
+static QString get_ssh_path_from_settings_impl()
 {
-    const QString path = settings_path();
+    const QString path = get_settings_path();
     QFile file(path);
     if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
         return QString();
@@ -183,11 +183,11 @@ static QString ssh_path_from_settings_impl()
  * @return      存在的 ssh 路径；都找不到时返回 "ssh"
  * @details     优先级：VS Code 设置项 → 用户机器上实测可用的 Git 自带 ssh → 系统 OpenSSH。
  *              走设置项能保证与 VS Code 自己用的那一个完全一致（版本/算法匹配）。
- * @doxygen_sig_fp 095492e66dbea423
+ * @doxygen_sig_fp c735f1a83dbcff8d
  */
-QString ssh_path_from_settings()
+QString get_ssh_path_from_settings()
 {
-    const QString from_settings = ssh_path_from_settings_impl();
+    const QString from_settings = get_ssh_path_from_settings_impl();
     if (!from_settings.isEmpty() && QFileInfo::exists(from_settings))
         return from_settings;
 
@@ -213,9 +213,9 @@ QString ssh_path_from_settings()
  *              1) ~/.ssh/config 里的 Host 别名（跳过 * ? 通配项）；
  *              2) settings.json 里 remote.SSH.remotePlatform 的键（用户实际连过的主机）。
  *              两者都不做连通性判断，只是给下拉框提供候选。
- * @doxygen_sig_fp 2a49a9d30dfb2bd2
+ * @doxygen_sig_fp e4745b3b93af9dc9
  */
-QStringList ssh_hosts()
+QStringList get_ssh_hosts()
 {
     QStringList hosts;
 
@@ -246,7 +246,7 @@ QStringList ssh_hosts()
     }
 
     // 来源二：VS Code 设置里的 remotePlatform 映射
-    QFile settings(settings_path());
+    QFile settings(get_settings_path());
     if (settings.open(QIODevice::ReadOnly | QIODevice::Text))
     {
         const QString text = QString::fromUtf8(settings.readAll());
@@ -281,7 +281,7 @@ QStringList ssh_hosts()
  */
 QString pick_default_host()
 {
-    const QStringList hosts = ssh_hosts();
+    const QStringList hosts = get_ssh_hosts();
     return hosts.isEmpty() ? QString() : hosts.first();
 }
 

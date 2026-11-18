@@ -6,7 +6,7 @@
 #include <QStringList>
 
 /**
- * @file        vscodeenv.h
+ * @file        vscode_env.h
  * @brief       本地 VS Code 环境探测：日志定位、commit 解析、SSH 主机与 ssh.exe 路径
  * @author      lch (fantasylch@foxmail.com)
  * @version     1.0
@@ -28,7 +28,7 @@ struct LogInfo
 };
 
 /** 候选日志根目录（依次为 Code、Code - Insiders），不存在的也返回，由调用方过滤 */
-QStringList log_roots();
+QStringList get_log_roots();
 
 /** 在指定日志根目录下找最新的 Remote-SSH 输出日志，找不到返回空串 */
 QString find_latest_ssh_log(const QString &root);
@@ -37,13 +37,13 @@ QString find_latest_ssh_log(const QString &root);
 bool read_log_info(const QString &log_path, LogInfo *info);
 
 /** 指定 IDE 的用户设置文件路径（默认 Code，可传 "Code - Insiders"） */
-QString settings_path(const QString &ide_dir = QStringLiteral("Code"));
+QString get_settings_path(const QString &ide_dir = QStringLiteral("Code"));
 
 /** 取 VS Code 设置里的 remote.SSH.path；未配置则回退到常见 ssh.exe 位置 */
-QString ssh_path_from_settings();
+QString get_ssh_path_from_settings();
 
 /** 汇总可连接的 SSH 主机：~/.ssh/config 的 Host 别名 + 设置里的 remotePlatform 主机 */
-QStringList ssh_hosts();
+QStringList get_ssh_hosts();
 
 /** 选一个默认主机：优先设置里的 remotePlatform，其次 ssh config 第一条 */
 QString pick_default_host();

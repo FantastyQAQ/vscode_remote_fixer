@@ -77,7 +77,7 @@ Downloader::~Downloader()
  */
 void Downloader::start(const QUrl &url, const QString &dest_path)
 {
-    if (busy() || dest_path.isEmpty())
+    if (check_busy() || dest_path.isEmpty())
         return;
 
     m_dest_path   = dest_path;
@@ -122,7 +122,7 @@ void Downloader::start(const QUrl &url, const QString &dest_path)
  */
 void Downloader::abort()
 {
-    if (!busy())
+    if (!check_busy())
         return;
 
     m_aborted = true;
@@ -135,9 +135,9 @@ void Downloader::abort()
  * @brief       是否有下载在进行
  *
  * @return      true=进行中
- * @doxygen_sig_fp d5ef847c1477e14b
+ * @doxygen_sig_fp c42c47e1d4c7d151
  */
-bool Downloader::busy() const
+bool Downloader::check_busy() const
 {
     return m_reply != nullptr;
 }
@@ -190,7 +190,7 @@ void Downloader::on_ready_read()
 
     m_received += chunk.size();
     m_stall_timer->start();          // 有数据流动，重置卡死计时
-    emit progress(m_received, m_total);
+    emit progress_changed(m_received, m_total);
 }
 
 /**

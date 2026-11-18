@@ -21,8 +21,8 @@
 #include <QUrl>
 
 #include "downloader.h"
-#include "sshrunner.h"
-#include "vscodeenv.h"
+#include "ssh_runner.h"
+#include "vscode_env.h"
 
 namespace
 {
@@ -60,8 +60,8 @@ Fixer::Fixer(QObject *parent)
 {
     connect(m_ssh, &SshRunner::script_finished, this, &Fixer::on_script_finished);
     connect(m_ssh, &SshRunner::upload_finished, this, &Fixer::on_upload_finished);
-    connect(m_ssh, &SshRunner::upload_progress, this, &Fixer::on_upload_progress);
-    connect(m_downloader, &Downloader::progress, this, &Fixer::on_download_progress);
+    connect(m_ssh, &SshRunner::upload_progress_changed, this, &Fixer::on_upload_progress);
+    connect(m_downloader, &Downloader::progress_changed, this, &Fixer::on_download_progress);
     connect(m_downloader, &Downloader::finished, this, &Fixer::on_download_finished);
 }
 
@@ -71,9 +71,9 @@ Fixer::Fixer(QObject *parent)
  */
 Fixer::~Fixer()
 {
-    if (m_downloader->busy())
+    if (m_downloader->check_busy())
         m_downloader->abort();
-    if (m_ssh->busy())
+    if (m_ssh->check_busy())
         m_ssh->abort();
 }
 
@@ -96,9 +96,9 @@ void Fixer::set_options(const Options &options)
  * @brief       取当前参数
  *
  * @return      参数副本
- * @doxygen_sig_fp c0ae5f5233176f54
+ * @doxygen_sig_fp ac14b89d92458c8b
  */
-Fixer::Options Fixer::options() const
+Fixer::Options Fixer::get_options() const
 {
     return m_options;
 }
@@ -112,7 +112,7 @@ Fixer::Options Fixer::options() const
  */
 void Fixer::detect_commit()
 {
-    if (busy())
+    if (check_busy())
         return;
     m_repair_mode = false;
     m_aborting    = false;
@@ -134,7 +134,7 @@ void Fixer::detect_commit()
  */
 void Fixer::probe_remote()
 {
-    if (busy())
+    if (check_busy())
         return;
     m_repair_mode = false;
     m_aborting    = false;
@@ -152,7 +152,7 @@ void Fixer::probe_remote()
  */
 void Fixer::start_repair()
 {
-    if (busy())
+    if (check_busy())
         return;
     m_repair_mode   = true;
     m_aborting      = false;
@@ -184,15 +184,15 @@ void Fixer::start_repair()
  */
 void Fixer::abort()
 {
-    if (!busy())
+    if (!check_busy())
         return;
 
     m_aborting = true;
     m_step     = StepNone;
 
-    if (m_downloader->busy())
+    if (m_downloader->check_busy())
         m_downloader->abort();
-    if (m_ssh->busy())
+    if (m_ssh->check_busy())
         m_ssh->abort();
 
     emit_log(QStringLiteral("已中止"), LogLevel::Warn);
@@ -204,9 +204,9 @@ void Fixer::abort()
  * @brief       是否正在执行
  *
  * @return      true=有流程在跑
- * @doxygen_sig_fp 32b8582b3f6c0429
+ * @doxygen_sig_fp a9455f1a50dd8e01
  */
-bool Fixer::busy() const
+bool Fixer::check_busy() const
 {
     return m_step != StepNone;
 }
@@ -238,7 +238,7 @@ bool Fixer::step_detect()
     else
     {
         QString log_path;
-        const QStringList roots = VscodeEnv::log_roots();
+        const QStringList roots = VscodeEnv::get_log_roots();
         for (const QString &root : roots)
         {
             log_path = VscodeEnv::find_latest_ssh_log(root);
@@ -306,7 +306,7 @@ void Fixer::step_probe()
  */
 void Fixer::step_download_cli()
 {
-    const QString path = cache_path(QStringLiteral("cli-%1.tar.gz").arg(m_state.commit));
+    const QString path = get_cache_path(QStringLiteral("cli-%1.tar.gz").arg(m_state.commit));
 
     // 已有完整缓存就直接用，省一次 13 MB 下载
     if (QFileInfo(path).size() > 1024 * 1024)
@@ -339,7 +339,7 @@ void Fixer::step_download_server()
         return;
     }
 
-    const QString path = cache_path(QStringLiteral("server-%1.tar.gz").arg(m_state.commit));
+    const QString path = get_cache_path(QStringLiteral("server-%1.tar.gz").arg(m_state.commit));
     if (QFileInfo(path).size() > 100 * 1024 * 1024)
     {
         emit_log(QStringLiteral("本机已有 server 包缓存：%1").arg(QDir::toNativeSeparators(path)),
@@ -370,8 +370,8 @@ void Fixer::step_upload_next()
     {
         set_stage(FixStage::Upload, QStringLiteral("上传 CLI 包到远程…"));
         m_step = StepUploadCli;
-        const QString local = cache_path(QStringLiteral("cli-%1.tar.gz").arg(m_state.commit));
-        if (!m_ssh->upload_file(local, remote_tmp_cli()))
+        const QString local = get_cache_path(QStringLiteral("cli-%1.tar.gz").arg(m_state.commit));
+        if (!m_ssh->upload_file(local, get_remote_tmp_cli()))
             fail(QStringLiteral("CLI 包上传启动失败：%1").arg(QDir::toNativeSeparators(local)));
         return;
     }
@@ -380,8 +380,8 @@ void Fixer::step_upload_next()
     {
         set_stage(FixStage::Upload, QStringLiteral("上传 server 包到远程（约 228 MB）…"));
         m_step = StepUploadServer;
-        const QString local = cache_path(QStringLiteral("server-%1.tar.gz").arg(m_state.commit));
-        if (!m_ssh->upload_file(local, remote_tmp_server()))
+        const QString local = get_cache_path(QStringLiteral("server-%1.tar.gz").arg(m_state.commit));
+        if (!m_ssh->upload_file(local, get_remote_tmp_server()))
             fail(QStringLiteral("server 包上传启动失败：%1").arg(QDir::toNativeSeparators(local)));
         return;
     }
@@ -544,7 +544,7 @@ QString Fixer::build_install_script() const
             "mv -f \"$T/code\" \"$A/code-$C\"\n"
             "chmod 755 \"$A/code-$C\"\n"
             "echo \"cli_installed=1\"\n")
-            .arg(remote_tmp_cli());
+            .arg(get_remote_tmp_cli());
     }
 
     if (m_need_server)
@@ -557,14 +557,14 @@ QString Fixer::build_install_script() const
             "mkdir -p \"$D\"\n"
             "mv \"$T/srv\" \"$D/server\"\n"
             "echo \"server_installed=1\"\n")
-            .arg(remote_tmp_server());
+            .arg(get_remote_tmp_server());
     }
 
     script += QStringLiteral(
         "rm -rf \"$T\"\n"
         "rm -f \"%1\" \"%2\"\n"
         "echo \"install_ok=1\"\n")
-        .arg(remote_tmp_cli(), remote_tmp_server());
+        .arg(get_remote_tmp_cli(), get_remote_tmp_server());
 
     return script;
 }
@@ -593,9 +593,9 @@ QString Fixer::build_verify_script() const
  *
  * @param[in]   {name} 文件名
  * @return      工作目录下的完整路径
- * @doxygen_sig_fp d99bc99beabc0704
+ * @doxygen_sig_fp d84faddad7f368cb
  */
-QString Fixer::cache_path(const QString &name) const
+QString Fixer::get_cache_path(const QString &name) const
 {
     return m_options.work_dir + QLatin1Char('/') + name;
 }
@@ -604,9 +604,9 @@ QString Fixer::cache_path(const QString &name) const
  * @brief       远程 CLI 包暂存路径
  *
  * @return      /tmp 下的固定命名（不含空格，便于 ssh 直接拼命令）
- * @doxygen_sig_fp 87a22bec86c21c8c
+ * @doxygen_sig_fp 7e698474aa9a43a9
  */
-QString Fixer::remote_tmp_cli() const
+QString Fixer::get_remote_tmp_cli() const
 {
     return QStringLiteral("/tmp/vscode_remote_fixer_cli_%1.tar.gz").arg(m_state.commit);
 }
@@ -615,9 +615,9 @@ QString Fixer::remote_tmp_cli() const
  * @brief       远程 server 包暂存路径
  *
  * @return      /tmp 下的固定命名
- * @doxygen_sig_fp 7091921d42eb3d47
+ * @doxygen_sig_fp 80a1659fc7137945
  */
-QString Fixer::remote_tmp_server() const
+QString Fixer::get_remote_tmp_server() const
 {
     return QStringLiteral("/tmp/vscode_remote_fixer_server_%1.tar.gz").arg(m_state.commit);
 }

@@ -4,7 +4,7 @@
 #include <QMainWindow>
 #include <QString>
 
-#include "repairtypes.h"
+#include "repair_types.h"
 
 class Fixer;
 class UpdateNotesDialog;
@@ -18,7 +18,7 @@ class QProgressBar;
 class QPushButton;
 
 /**
- * @file        mainwindow.h
+ * @file        main_window.h
  * @brief       主窗口：参数输入、状态展示与操作入口
  * @author      lch (fantasylch@foxmail.com)
  * @version     1.0
@@ -38,25 +38,97 @@ public:
     ~MainWindow() override;
 
 private slots:
+    /**
+     * @brief       重新扫描主机/日志/commit
+     *
+     */
     void on_refresh_env();                          // 重新扫描主机/日志/commit
+    /**
+     * @brief       只检测 commit
+     *
+     */
     void on_detect();                               // 只检测 commit
+    /**
+     * @brief       只检查远程状态
+     *
+     */
     void on_probe();                                // 只检查远程状态
+    /**
+     * @brief       一键修复
+     *
+     */
     void on_repair();                               // 一键修复
+    /**
+     * @brief       中止当前流程
+     *
+     */
     void on_stop();                                 // 中止当前流程
+    /**
+     * @brief       打开本机缓存目录
+     *
+     */
     void on_open_cache();                           // 打开本机缓存目录
+    /**
+     * @brief       弹出「关于」对话框
+     *
+     */
     void on_about();                                // 弹出「关于」对话框
+    /**
+     * @brief       打开「更新说明」窗口
+     *
+     */
     void on_update_notes();                         // 打开「更新说明」窗口
+    /**
+     * @brief       退出程序
+     *
+     */
     void on_exit();                                 // 退出程序
+    /**
+     * @brief       追加一条日志
+     *
+     */
     void on_log(const QString &text, LogLevel level);       // 追加一条日志
+    /**
+     * @brief       阶段变化
+     *
+     */
     void on_stage(FixStage stage, const QString &text);     // 阶段变化
+    /**
+     * @brief       进度变化
+     *
+     */
     void on_progress(int percent);                          // 进度变化
+    /**
+     * @brief       远程状态刷新
+     *
+     */
     void on_state(const RemoteState &state);                // 远程状态刷新
+    /**
+     * @brief       流程结束
+     *
+     */
     void on_finished(bool ok, const QString &summary);      // 流程结束
 
 private:
+    /**
+     * @brief       搭建界面
+     *
+     */
     void setup_ui();          // 搭建界面
+    /**
+     * @brief       读取上次的输入
+     *
+     */
     void load_settings();     // 读取上次的输入
+    /**
+     * @brief       保存本次输入
+     *
+     */
     void save_settings();     // 保存本次输入
+    /**
+     * @brief       切换按钮可用状态
+     *
+     */
     void set_busy(bool busy); // 切换按钮可用状态
     /** 实际写日志 */
     void append_log(const QString &text, LogLevel level);
@@ -64,6 +136,10 @@ private:
     void fill_cards(const RemoteState &state);
     /** 更新单张卡片的圆点与文字 */
     void update_card(QLabel *dot, QLabel *value, const QString &text, const QString &color);
+    /**
+     * @brief       按界面输入构造 Fixer 参数
+     *
+     */
     Fixer *build_fixer();     // 按界面输入构造 Fixer 参数
 
     Fixer *m_fixer = nullptr;

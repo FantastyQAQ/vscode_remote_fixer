@@ -5,7 +5,7 @@
 #include <QString>
 
 /**
- * @file        repairtypes.h
+ * @file        repair_types.h
  * @brief       修复流程共用的数据结构与枚举（RemoteState / LogLevel / FixStage）
  * @author      lch (fantasylch@foxmail.com)
  * @version     1.0

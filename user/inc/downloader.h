@@ -34,22 +34,34 @@ public:
     /** 取消下载（保留 .part 以便续传） */
     void abort();
     /** 是否有下载在进行 */
-    bool busy() const;
+    bool check_busy() const;
 
     /** 字节数转人类可读文本，界面复用 */
     static QString format_size(qint64 bytes);
 
 signals:
     /** 进度：received 已下载字节（含续传前已有部分），total 总字节（未知时为 -1） */
-    void progress(qint64 received, qint64 total);
+    void progress_changed(qint64 received, qint64 total);
     /** 结束：ok=true 表示文件已落盘完整 */
     void finished(bool ok, const QString &error_text, qint64 bytes);
 
 private slots:
+    /**
+     * @brief       收数据写盘
+     *
+     */
     void on_ready_read();                                  // 收数据写盘
+    /**
+     * @brief       收尾判定
+     *
+     */
     void on_reply_finished();                              // 收尾判定
     /** 由 Content-Length 推算总字节数 */
     void on_download_progress(qint64 received, qint64 total);
+    /**
+     * @brief       长时间无数据，判定为卡死
+     *
+     */
     void on_stall_timeout();                               // 长时间无数据，判定为卡死
 
 private:
