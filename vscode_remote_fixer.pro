@@ -13,7 +13,12 @@ SOURCES += user/src/main.cpp \
            user/src/vscode_env.cpp \
            user/src/ssh_runner.cpp \
            user/src/downloader.cpp \
-           user/src/fixer.cpp
+           user/src/fixer.cpp \
+           user/src/online_update_dialog.cpp \
+           user/src/update_manifest.cpp \
+           user/src/update_verifier.cpp \
+           user/src/update_downloader.cpp \
+           user/src/update_applier.cpp
 
 HEADERS += user/inc/main_window.h \
            user/inc/theme.h \
@@ -24,7 +29,16 @@ HEADERS += user/inc/main_window.h \
            user/inc/ssh_runner.h \
            user/inc/downloader.h \
            user/inc/fixer.h \
-           user/inc/repair_types.h
+           user/inc/repair_types.h \
+           user/inc/online_update_dialog.h \
+           user/inc/update_config.h \
+           user/inc/update_manifest.h \
+           user/inc/update_verifier.h \
+           user/inc/update_downloader.h \
+           user/inc/update_applier.h
+
+# Windows CNG（bcrypt）用于在线更新清单的 RSA 验签，不引入 OpenSSL
+LIBS += -lbcrypt
 
 # 主题资源（下拉箭头 SVG 等，QSS 里的 image: url 依赖）
 RESOURCES += icon/theme.qrc

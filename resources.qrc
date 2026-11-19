@@ -2,4 +2,7 @@
     <qresource prefix="/docs">
         <file alias="README.zh_CN.md">docs/README.zh_CN.md</file>
     </qresource>
+    <qresource prefix="/icon">
+        <file alias="app_256.ico">icon/app_256.ico</file>
+    </qresource>
 </RCC>

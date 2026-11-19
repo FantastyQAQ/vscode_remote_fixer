@@ -23,6 +23,7 @@
 #include "main_window.h"
 #include "repair_types.h"
 #include "theme.h"
+#include "update_applier.h"
 #include "vscode_env.h"
 
 #ifdef Q_OS_WIN
@@ -176,6 +177,9 @@ int main(int argc, char *argv[])
         }
         return run_selftest(host);
     }
+
+    // 先清理上次在线更新留下的 .old / .new 残留，须在建窗口之前
+    UpdateApplier::cleanup_leftovers();
 
     MainWindow window;
     window.show();

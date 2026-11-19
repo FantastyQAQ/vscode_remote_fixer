@@ -36,6 +36,7 @@
 #include "app_info.h"
 #include "about_dialog.h"
 #include "fixer.h"
+#include "online_update_dialog.h"
 #include "theme.h"
 #include "update_notes_dialog.h"
 #include "vscode_env.h"
@@ -168,10 +169,15 @@ void MainWindow::setup_ui()
     cache_button->setObjectName(QStringLiteral("ghostButton"));
     connect(cache_button, &QPushButton::clicked, this, &MainWindow::on_open_cache);
 
-    // 右侧次要窗口操作：关于 / 更新说明 / 退出，与左侧操作按钮拉开间距
+    // 右侧次要窗口操作：关于 / 在线更新 / 更新说明 / 退出，与左侧操作按钮拉开间距
     auto *about_btn = new QPushButton(QStringLiteral("关于"));
     about_btn->setObjectName(QStringLiteral("navAboutButton"));
     connect(about_btn, &QPushButton::clicked, this, &MainWindow::on_about);
+
+    auto *online_update_btn = new QPushButton(QStringLiteral("在线更新"));
+    online_update_btn->setObjectName(QStringLiteral("navOnlineUpdateButton"));
+    online_update_btn->setCursor(Qt::PointingHandCursor);
+    connect(online_update_btn, &QPushButton::clicked, this, &MainWindow::on_online_update);
 
     auto *update_btn = new QPushButton(QStringLiteral("更新说明"));
     update_btn->setObjectName(QStringLiteral("navUpdateButton"));
@@ -190,6 +196,7 @@ void MainWindow::setup_ui()
     buttons->addStretch(1);
     buttons->addWidget(cache_button);
     buttons->addWidget(about_btn);
+    buttons->addWidget(online_update_btn);
     buttons->addWidget(update_btn);
     buttons->addWidget(exit_btn);
 
@@ -466,6 +473,21 @@ void MainWindow::on_update_notes()
 }
 
 /**
+ * @brief       打开「在线更新」窗口
+ *
+ * @details     模态弹出，窗口内完成检查、下载、校验与启动新版本的全流程。
+ *              修复流程进行中不允许切换版本，判定回调为 check_update_busy()。
+ * @return      none
+ * @doxygen_sig_fp d9a8748ef6d15878
+ */
+void MainWindow::on_online_update()
+{
+    // 忙碌判定以回调形式交给对话框，对话框在下载前与启动前各查一次
+    OnlineUpdateDialog dlg([this]() { return check_update_busy(); }, this);
+    dlg.exec();
+}
+
+/**
  * @brief       退出整个程序
  *
  * @details     连同所有已弹出的子窗口一起关闭
@@ -666,4 +688,18 @@ Fixer *MainWindow::build_fixer()
     options.fetch_server = m_server_check->isChecked();
     m_fixer->set_options(options);
     return m_fixer;
+}
+
+/**
+ * @brief       判断修复流程是否在跑
+ *
+ * @details     修复流程（检测 → 体检 → 下载 → 上传 → 安装 → 复核）任一环节未结束即视为忙：
+ *              此时换成新版本会打断远端的解包或落位，留下半截状态。
+ *              判定直接取 Fixer::check_busy()，即内部状态机不处于空闲步骤。
+ * @return      true=修复流程正在执行
+ * @doxygen_sig_fp b1fff1aad07299e2
+ */
+bool MainWindow::check_update_busy() const
+{
+    return m_fixer->check_busy();
 }

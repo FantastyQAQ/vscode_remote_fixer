@@ -92,11 +92,15 @@ QPushButton#ghostButton { background: transparent; border: 1px solid #E0D8C8; }
 QPushButton#ghostButton:hover { background: #FBF8F2; }
 
 /* 右侧窗口操作按钮各自浅色底区分：
-   关于=浅蓝（信息）、更新说明=浅绿（内容）、退出=浅红（结束程序） */
+   关于=浅蓝（信息）、在线更新=浅橙（联网升级）、更新说明=浅绿（内容）、退出=浅红（结束程序） */
 QPushButton#navAboutButton {
     background: #E7EEF5; border: 1px solid #C6D6E4; color: #3F5D78;
 }
 QPushButton#navAboutButton:hover { background: #D9E5F0; border-color: #9FB8CE; }
+QPushButton#navOnlineUpdateButton {
+    background: #FFF4E0; border: 1px solid #F5D9A8; color: #B36B00;
+}
+QPushButton#navOnlineUpdateButton:hover { background: #FFE9C2; border-color: #E8B766; }
 QPushButton#navUpdateButton {
     background: #E5F0E8; border: 1px solid #C3DCC9; color: #4C7A5A;
 }

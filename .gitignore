@@ -21,7 +21,8 @@ object_script.*
 *.res
 
 # ---- windeployqt 打包产物（可分发目录，随时可重新生成）----
-pack/
+pack/*
+!pack/pack_cfg.evb
 
 # ---- AI 工具产物（Qoder 画布/报告、图标设计草图等，与工程运行无关）----
 .qoder-credits/
@@ -58,3 +59,15 @@ compile_commands.json
 *.7z
 Thumbs.db
 desktop.ini
+
+# ---- 在线更新清单签名密钥（私钥禁止入库）----
+update_keys/
+
+# online update release manifests
+/publish_info/
+
+# packaged release exes (large binaries, not source)
+/pack/*.exe
+
+# bundled Qt runtime for EVB packaging
+/pack/app_32/

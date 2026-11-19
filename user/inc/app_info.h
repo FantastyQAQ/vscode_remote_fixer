@@ -32,14 +32,14 @@ extern "C" {
 #define APP_COPYRIGHT_YEAR  "2026"
 
 // 显示用的简短版本号字符串（窗口标题、界面底部都用这个）
-#define APP_VERSION         "SV01.001"
+#define APP_VERSION         "SV01.002"
 
 // 数字版本号（exe 属性里的「文件版本 / 产品版本」用，四段：主.次.补丁.构建）
-//   必须与上面的 APP_VERSION 同步：SV01.001 对应 1,0,0,1
-#define APP_VERSION_NUM     1,0,0,1
+//   必须与上面的 APP_VERSION 同步：SV01.002 对应 1,0,0,2
+#define APP_VERSION_NUM     1,0,0,2
 
-// 构建日期标签（形如 261116，即 26 年 11 月 16 日）
-#define APP_BUILD_DATE      "261116"
+// 构建日期标签（形如 261119，即 26 年 11 月 19 日）
+#define APP_BUILD_DATE      "261119"
 
 /* ===== 完整标题 ===== */
 #define APP_FULL_TITLE      APP_NAME " " APP_VERSION " [" APP_BUILD_DATE "]"

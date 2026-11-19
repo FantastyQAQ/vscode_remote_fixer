@@ -32,3 +32,4 @@
 13. 修改 : docs/README.zh_CN.md 拆分工程说明与更新记录；
 14. 新增 : 补齐 46 处头文件声明的 Doxygen 注释块；
 15. 修改 : .gitignore 补充 .codebuddy、.workbuddy 等助手目录；
+16. 新增 : 新增在线更新功能（可检查并下载新版本）；

@@ -79,6 +79,11 @@ private slots:
      */
     void on_update_notes();                         // 打开「更新说明」窗口
     /**
+     * @brief       打开「在线更新」窗口
+     *
+     */
+    void on_online_update();                        // 打开「在线更新」窗口
+    /**
      * @brief       退出程序
      *
      */
@@ -141,6 +146,8 @@ private:
      *
      */
     Fixer *build_fixer();     // 按界面输入构造 Fixer 参数
+    /** 修复流程是否在跑（在线更新据此拒绝切换版本） */
+    bool check_update_busy() const;
 
     Fixer *m_fixer = nullptr;
 
