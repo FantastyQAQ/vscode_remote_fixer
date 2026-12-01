@@ -14,6 +14,7 @@ class QComboBox;
 class QLabel;
 class QLineEdit;
 class QPlainTextEdit;
+class QPoint;
 class QProgressBar;
 class QPushButton;
 
@@ -93,6 +94,12 @@ private slots:
      *
      */
     void on_log(const QString &text, LogLevel level);       // 追加一条日志
+    /**
+     * @brief       日志窗口右键菜单
+     *
+     * @param[in]   {pos} 菜单弹出位置（相对日志控件）
+     */
+    void on_log_context_menu(const QPoint &pos);            // 日志窗口右键菜单
     /**
      * @brief       阶段变化
      *

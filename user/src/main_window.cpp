@@ -15,6 +15,7 @@
  */
 #include "main_window.h"
 
+#include <QAction>
 #include <QApplication>
 #include <QCheckBox>
 #include <QComboBox>
@@ -26,6 +27,7 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
+#include <QMenu>
 #include <QPlainTextEdit>
 #include <QProgressBar>
 #include <QPushButton>
@@ -262,6 +264,10 @@ void MainWindow::setup_ui()
     m_log_view->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
     m_log_view->setMaximumBlockCount(4000);
     m_log_view->setPlaceholderText(QStringLiteral("操作日志会显示在这里"));
+    // 右键菜单：自建复制/全选/清除输出，Qt 默认菜单不含清除项
+    m_log_view->setContextMenuPolicy(Qt::CustomContextMenu);
+    connect(m_log_view, &QPlainTextEdit::customContextMenuRequested,
+            this, &MainWindow::on_log_context_menu);
     root->addWidget(m_log_view, 1);
 
     // ---- 底部信息 ----
@@ -533,6 +539,38 @@ void MainWindow::append_log(const QString &text, LogLevel level)
         "<span style=\"color:%1;\">[%2]</span> "
         "<span style=\"color:%3;\">%4</span>")
         .arg(Theme::get_level_color(LogLevel::Info), stamp, color, body));
+}
+
+/**
+ * @brief       日志窗口右键菜单
+ *
+ * @param[in]   {pos} 菜单弹出位置（相对日志控件）
+ * @details     只读日志框的 Qt 默认菜单不含清除项，这里自建菜单补齐常用操作：
+ *              复制（有选中文本才可用）、全选、清除输出。清除只影响当前已打印
+ *              内容，之后的日志仍照常追加。
+ * @return      none
+ * @retval      none
+ * @doxygen_sig_fp ea26fb57254b8cdd
+ */
+void MainWindow::on_log_context_menu(const QPoint &pos)
+{
+    QMenu menu(this);
+
+    // 复制：与 Qt 默认菜单一致，未选中文本时置灰
+    QAction *copy_action = menu.addAction(QStringLiteral("复制"), m_log_view,
+                                          &QPlainTextEdit::copy, QKeySequence::Copy);
+    copy_action->setEnabled(m_log_view->textCursor().hasSelection());
+
+    // 全选：日志只读，全选后可直接复制整段输出
+    menu.addAction(QStringLiteral("全选"), m_log_view,
+                   &QPlainTextEdit::selectAll, QKeySequence::SelectAll);
+
+    menu.addSeparator();
+
+    // 清除输出：一键清空当前打印内容
+    menu.addAction(QStringLiteral("清除输出"), m_log_view, &QPlainTextEdit::clear);
+
+    menu.exec(m_log_view->mapToGlobal(pos));
 }
 
 /**
